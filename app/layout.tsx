@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Playfair_Display, Poppins } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { Toaster } from "sonner"
 import './globals.css'
 
 const playfair = Playfair_Display({ 
@@ -42,6 +43,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${poppins.variable} bg-background`}>
       <body className="font-sans antialiased overflow-x-hidden">
+        <Toaster position="top-center" richColors />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

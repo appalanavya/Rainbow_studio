@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Rules for the gallery collection
+    match /gallery/{document=**} {
+      // Allow anyone to view the gallery images
+      allow read: if true;
+      
+      // Only allow write access (create, update, delete) to authenticated admin users
+      // replace "admin@example.com" with your actual admin email address
+      allow write: if request.auth != null && 
+                     request.auth.token.email_verified == true &&
+                     request.auth.token.email == "admin@example.com";
+    }
+
+    // Rules for other collections (if any) can be placed here
+    // Default: Deny all other writes, allow reads if needed
+    match /{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

@@ -29,14 +29,20 @@ export function GallerySection({ initialImages = [] }: { initialImages?: Gallery
   const ref = useRef(null)
 
   useEffect(() => {
-    // Real-time Firestore sync
-    const q = query(collection(db, "gallery_images"), orderBy("createdAt", "desc"))
+    // Real-time Firestore sync from the "gallery" collection
+    const q = query(collection(db, "gallery"), orderBy("createdAt", "desc"))
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const images = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as GalleryImage[]
+      const images = snapshot.docs.map(doc => {
+        const data = doc.data()
+        return {
+          id: doc.id,
+          src: data.imageUrl || data.src, // Support new 'imageUrl' and fallback to 'src'
+          category: data.category || "all",
+          alt: data.alt || "Gallery Image",
+          ...data
+        }
+      }) as GalleryImage[]
       
       setGalleryImages(images)
       setIsLoading(false)
@@ -158,6 +164,8 @@ export function GallerySection({ initialImages = [] }: { initialImages?: Gallery
                       src={image.src}
                       alt={image.alt}
                       fill
+                      priority={index < 4}
+                      sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                       className="object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     {/* Hover Overlay */}
